@@ -29,24 +29,44 @@ class ResultPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final args =
-        ModalRoute.of(context)?.settings.arguments as Map<String, String>?;
+    final argsSet = ModalRoute.of(context)?.settings.arguments as Set<User>?;
+
+    final User receivedUser = argsSet!.first;
+    UserDataStorage.allUsers.add(receivedUser);
+    final List<User> allUsers = UserDataStorage.allUsers;
 
     return Scaffold(
       appBar: AppBar(
+        title: const Text('Usuarios cadastrados'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Nome: ${args!['name']}'),
-            Text('Email: ${args['email']}'),
+            Expanded(
+              child: ListView.builder(
+                itemCount: allUsers.length,
+                itemBuilder: (context, index) {
+                  final user = allUsers[index];
+                  return ListTile(
+                    leading: CircleAvatar(child: Text(user.nome[0])),
+                    title: Text(user.nome),
+                    subtitle: Text(user.email),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+class UserDataStorage {
+  static final List<User> allUsers = [];
 }
 
 class MyHomePage extends StatefulWidget {
@@ -146,8 +166,10 @@ class _MyHomePageState extends State<MyHomePage> {
                                 context,
                                 '/second',
                                 arguments: {
-                                  'name': nameInput.text,
-                                  'email': emailInput.text,
+                                  User(
+                                    nome: nameInput.text,
+                                    email: emailInput.text,
+                                  ),
                                 },
                               );
                               nameInput.clear();
@@ -189,4 +211,11 @@ class CustomInputDecoration {
       ),
     );
   }
+}
+
+class User {
+  final String nome;
+  final String email;
+
+  const User({required this.nome, required this.email});
 }
